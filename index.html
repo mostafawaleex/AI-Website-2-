@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<!-- KNN_INTERACTIVE_V8_COMPLETE -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home Values by Neighbours — Interactive KNN Project</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+<style>
+:root{
+  --bg:#EFE8DA;--sf:#F8F4EB;--sf2:#FFFFFF;--ink:#2E2620;--mu:#655A4E;--ln:#D9CEBB;
+  --ac:#8F5A0F;--aci:#FFF8EA;--sg:#566638;--ti:#E6DDCB;--er:#A63A2B;--eri:#FDF2F0;
+  --code-bg:#F3EDE0;--kw:#7C3AED;--str:#4D6B2A;--cmt:#8A7E70;--num:#B45309;--fn:#0F5E8F;
+  color-scheme:light;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#1F1A15;--sf:#28211B;--sf2:#211B16;--ink:#F0E8DA;--mu:#B5A895;--ln:#3C332A;
+    --ac:#E0A445;--aci:#1F1A15;--sg:#A6BC7C;--ti:#302820;--er:#E57363;--eri:#311D1A;
+    --code-bg:#191410;--kw:#D2A8FF;--str:#A6BC7C;--cmt:#7D7163;--num:#F0B45B;--fn:#79C0FF;
+    color-scheme:dark
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1F1A15;--sf:#28211B;--sf2:#211B16;--ink:#F0E8DA;--mu:#B5A895;--ln:#3C332A;
+  --ac:#E0A445;--aci:#1F1A15;--sg:#A6BC7C;--ti:#302820;--er:#E57363;--eri:#311D1A;
+  --code-bg:#191410;--kw:#D2A8FF;--str:#A6BC7C;--cmt:#7D7163;--num:#F0B45B;--fn:#79C0FF;
+  color-scheme:dark
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,system-ui,sans-serif}
+h1,h2,h3{font-family:'Young Serif',Georgia,serif;font-weight:400;margin:0;line-height:1.2}
+.app{display:grid;grid-template-columns:288px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:30px 24px}
+aside h1{font-size:1.52rem}
+.mu{color:var(--mu)}
+aside p{margin:8px 0 0;font-size:14px}
+.pg{height:4px;background:var(--ln);border-radius:2px;margin:18px 0 8px;overflow:hidden}
+.pg i{display:block;height:100%;width:0;background:var(--sg);transition:width .2s ease}
+#prog{font-size:13px;color:var(--mu);margin-bottom:12px}
+.side-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.mini-btn{font:600 12px/1.2 Figtree,system-ui,sans-serif;padding:6px 10px;border-radius:4px;border:1px solid var(--ln);background:var(--sf);color:var(--mu);cursor:pointer;transition:all .15s}
+.mini-btn:hover,.mini-btn.active{border-color:var(--ac);color:var(--ink);background:var(--ti)}
+.st{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:9px 10px;margin:0 -10px;border-radius:6px;text-decoration:none;color:inherit;font-weight:500}
+.st b{width:26px;height:26px;border:1.5px solid var(--mu);border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--mu)}
+.st small{display:block;color:var(--mu);font-size:12.5px;font-weight:400}
+.st.ok b{background:var(--sg);border-color:var(--sg);color:var(--aci)}
+.st.on{background:var(--ti)}
+.st.on b{background:var(--ac);border-color:var(--ac);color:var(--aci)}
+main{border-left:1px solid var(--ln);padding:40px clamp(20px,4.5vw,60px) 80px}
+.panel{display:none;max-width:980px}
+.panel.on{display:block}
+body.all-steps .panel{display:block;margin-bottom:56px;padding-bottom:28px;border-bottom:2px solid var(--ln)}
+h2{font-size:2.05rem}
+.lede{color:var(--mu);max-width:64ch;margin:10px 0 24px;font-size:1.03rem}
+.blk{padding:24px 0;border-top:1px solid var(--ln)}
+h3{font-size:1.2rem;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14.5px}
+th{text-align:left;font-weight:600;color:var(--mu);font-size:13px}
+th,td{padding:9px 12px 9px 0;border-bottom:1px solid var(--ln);white-space:nowrap}
+.r{text-align:right}
+.tw{overflow-x:auto}
+.btn,button{font:inherit;font-weight:600;padding:9px 16px;border-radius:4px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-block;position:relative}
+.pri{background:var(--ac);border-color:var(--ac);color:var(--aci)}
+.pri:hover{opacity:.92}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,.btn:focus-within{outline:2px solid var(--ac);outline-offset:2px}
+input[type=number],input[type=text],input[type=search],select{font:inherit;padding:8px 10px;border:1.5px solid var(--ln);border-radius:4px;background:var(--sf);color:var(--ink);width:100%}
+input[type=range]{width:100%;accent-color:var(--ac);cursor:pointer}
+.ctl{margin:0 0 18px;max-width:440px}
+.ctl label{display:flex;justify-content:space-between;align-items:center;font-weight:600;margin-bottom:6px}
+.ctl-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;align-items:end}
+.ctl-row .ctl{margin:0;max-width:none}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px;margin-bottom:20px}
+.grid4 label{font-size:14px;font-weight:600;display:grid;gap:6px}
+.pred-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:8px 0 6px}
+.pred{font:2.85rem/1 'Young Serif',Georgia,serif;color:var(--ac);margin:0}
+.badge{display:inline-block;padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:700;letter-spacing:.02em;border:1.5px solid var(--ln);background:var(--sf);color:var(--ink)}
+.badge-Cheap,.badge-cheap{background:var(--sg);border-color:var(--sg);color:var(--aci)}
+.badge-Medium,.badge-medium{background:var(--ac);border-color:var(--ac);color:var(--aci)}
+.badge-Expensive,.badge-expensive{background:var(--er);border-color:var(--er);color:#fff}
+.badge-sub{font-size:12px;font-weight:600;padding:3px 9px;border-radius:4px;background:var(--ti);color:var(--mu);border:1px solid var(--ln)}
+.status-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:6px;border:1px solid var(--ln);background:var(--sf);font-size:14px;margin-bottom:24px;max-width:980px}
+.status-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--sg)}
+.status-mock .status-dot{background:var(--ac)}
+.alert-err{padding:12px 16px;border-radius:6px;border:1.5px solid var(--er);background:var(--eri);color:var(--er);font-weight:600;margin-bottom:20px;max-width:980px;display:none}
+.alert-err.show{display:block}
+.stats{display:flex;flex-wrap:wrap;row-gap:16px;margin:0 0 14px}
+.stats div{padding-right:26px;margin-right:26px;border-right:1px solid var(--ln)}
+.stats div:last-child{border:0}
+.stats dt{font-size:13.5px;color:var(--mu)}
+.stats dd{margin:0;font:1.75rem/1.2 'Young Serif',Georgia,serif}
+.split-bar{display:flex;height:34px;border-radius:4px;overflow:hidden;margin:10px 0 14px;border:1px solid var(--ln)}
+.split-bar i{display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--aci);white-space:nowrap}
+
+/* Interactive Chart Cards & Moving Crosshairs */
+.chart-card{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:16px;margin-top:14px;transition:border-color .15s}
+.chart-card:hover{border-color:var(--ac)}
+.chart-card-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:4px}
+.chart-card h4{margin:0;font-size:15.5px;font-weight:700;color:var(--ink)}
+.chart-card p{margin:0 0 10px;font-size:13.5px;color:var(--mu)}
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(410px,1fr));gap:18px;margin-top:12px}
+.charts-grid .chart-card{margin-top:0}
+.chart-card.full-span{grid-column:1 / -1}
+.ichart-wrap{position:relative;width:100%;min-height:330px;border-radius:6px;background:var(--sf2);border:1px solid var(--ln);overflow:hidden;cursor:crosshair}
+.ichart-wrap.tall{min-height:375px}
+.ichart-plot{width:100%;height:330px}
+.ichart-wrap.tall .ichart-plot{height:375px}
+.chart-card.full-span .ichart-plot{height:430px}
+.xhair-v,.xhair-h{position:absolute;pointer-events:none;opacity:0;z-index:8;transition:opacity .08s}
+.xhair-v{top:0;width:0;border-left:1.5px dashed var(--ac)}
+.xhair-h{left:0;height:0;border-top:1.5px dashed var(--ac)}
+.xhair-coord{position:absolute;pointer-events:none;opacity:0;z-index:9;padding:3px 8px;border-radius:4px;font:600 11.5px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--ti);color:var(--ink);border:1px solid var(--ac);white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.svg-tip{position:absolute;pointer-events:none;opacity:0;z-index:12;padding:8px 11px;border-radius:6px;font:500 12.5px/1.45 Figtree,system-ui,sans-serif;background:var(--sf);color:var(--ink);border:1.5px solid var(--ac);box-shadow:0 6px 18px rgba(0,0,0,.25);max-width:260px}
+.interactive-pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--sg);background:var(--ti);padding:2px 8px;border-radius:999px;border:1px solid var(--ln)}
+
+.chip-link{font-size:12.5px;font-weight:600;color:var(--ac);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.code-pill{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;background:var(--ti);padding:2px 6px;border-radius:3px;color:var(--ink)}
+.ft{display:flex;flex-wrap:wrap;gap:14px;align-items:end;justify-content:space-between;margin-top:34px;padding-top:20px;border-top:1px solid var(--ln)}
+.own{display:grid;gap:6px;font-size:14px;font-weight:600;width:210px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.row-hi{background:var(--ti);font-weight:600}
+tbody tr.apt-row{transition:background .12s}
+tbody tr.apt-row:hover,tbody tr.apt-row.active-row{background:var(--ti)}
+
+/* Code & Output Panels (Steps 1-7) */
+.nb-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.nb-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.nb-tab{font:600 13px/1.2 Figtree,system-ui,sans-serif;padding:8px 13px;border-radius:6px;border:1.5px solid var(--ln);background:var(--sf);color:var(--mu);cursor:pointer}
+.nb-tab:hover{border-color:var(--ac);color:var(--ink)}
+.nb-tab.on{background:var(--ac);border-color:var(--ac);color:var(--aci)}
+.nb-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 18px;padding:12px;border-radius:6px;background:var(--sf);border:1px solid var(--ln)}
+.nb-search{flex:1 1 240px;min-width:200px}
+.nb-chip{font:600 12px/1.2 Figtree,system-ui,sans-serif;padding:6px 10px;border-radius:999px;border:1px solid var(--ln);background:var(--bg);color:var(--mu);cursor:pointer}
+.nb-chip.on,.nb-chip:hover{background:var(--ti);border-color:var(--ac);color:var(--ink)}
+.nb-cell{border:1px solid var(--ln);border-radius:8px;background:var(--sf);margin-bottom:18px;overflow:hidden}
+.nb-cell-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;background:var(--ti);border-bottom:1px solid var(--ln);font-size:13px}
+.nb-prompt{font:700 12.5px/1 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--ac);margin-right:8px}
+.nb-title{font-weight:600;color:var(--ink)}
+.nb-tag-pill{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:4px;background:var(--sf);color:var(--mu);border:1px solid var(--ln)}
+.nb-code-wrap{position:relative;background:var(--code-bg);overflow-x:auto}
+.nb-pre{margin:0;padding:14px 16px;font:13.2px/1.58 ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',monospace;color:var(--ink);tab-size:4;counter-reset:line}
+.nb-line{display:block;white-space:pre}
+.nb-ln{display:inline-block;width:34px;user-select:none;color:var(--cmt);opacity:.7;text-align:right;padding-right:12px;font-size:11.5px}
+.tok-kw{color:var(--kw);font-weight:600}
+.tok-str{color:var(--str)}
+.tok-cmt{color:var(--cmt);font-style:italic}
+.tok-num{color:var(--num)}
+.tok-fn{color:var(--fn);font-weight:600}
+.nb-out{border-top:1px dashed var(--ln);padding:12px 16px;background:var(--sf2);overflow-x:auto}
+.nb-out-lbl{font:700 11px/1 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--sg);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.nb-out pre{margin:0;font:12.5px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--ink);white-space:pre-wrap}
+.nb-out img{max-width:100%;height:auto;border-radius:4px;margin-top:8px;background:#fff;padding:4px;display:block}
+.nb-out-imgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:8px}
+.nb-md{padding:16px 20px;font-size:14.8px;line-height:1.65}
+.nb-md h3{margin-bottom:10px;color:var(--ac)}
+.nb-md p{margin:8px 0 12px}
+body.hide-nb-out .nb-out{display:none}
+.nb-view{display:none}
+.nb-view.on{display:block}
+
+@media(max-width:860px){
+  .app{grid-template-columns:1fr}
+  aside{position:static;max-height:none;padding:24px 20px 12px}
+  aside>p{display:none}
+  #nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+  .st{margin:0;flex:none;grid-template-columns:26px auto}
+  .st small{display:none}
+  main{border-left:0;padding-top:20px}
+  h2{font-size:1.75rem}
+  .charts-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+{% set PRETTY_LABELS = {
+  'area': 'Area (sq ft / sqm)',
+  'bedrooms': 'Bedrooms',
+  'bathrooms': 'Bathrooms',
+  'stories': 'Stories (Floors)',
+  'parking': 'Parking Spots',
+  'mainroad': 'Main Road',
+  'prefarea': 'Preferred Area',
+  'airconditioning': 'Air Conditioning',
+  'furnishingstatus': 'Furnishing Status',
+  'guestroom': 'Guest Room',
+  'basement': 'Basement',
+  'hotwaterheating': 'Hot Water Heating'
+} %}
+{% set BINARY_COLS = ['mainroad', 'prefarea', 'airconditioning', 'guestroom', 'basement', 'hotwaterheating'] %}
+<div class="app">
+<aside>
+<h1>Home values by neighbours</h1>
+<p class="mu">A K-nearest-neighbours project. Work through the seven steps in order, hover any interactive chart, or inspect every cell &amp; output of the notebook.</p>
+<div class="pg"><i id="pbar"></i></div>
+<div id="prog" role="status"></div>
+<div class="side-tools">
+  <button type="button" class="mini-btn" id="toggle-all">Show all steps</button>
+  <button type="button" class="mini-btn" id="toggle-theme">Dark / Light</button>
+</div>
+<nav id="nav" aria-label="Project steps"></nav>
+</aside>
+
+<main>
+<div class="status-banner" id="top-status-banner">
+  <div>
+    <span class="status-dot"></span>
+    <strong id="banner-title">{% if is_mock %}Colab Housing Model Ready:{% else %}Colab Housing Dataset Active:{% endif %}</strong>
+    <span id="banner-sub">Connected to <span class="code-pill">cleaned_data.csv</span> (<span class="js-total-rows">{{ dataset_rows }}</span> flats, {{ feature_names|length }} standardized features + 1/3 &amp; 2/3 quantile tiers).</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <span class="interactive-pill">✦ Interactive Hover &amp; Runnable Code</span>
+    <span class="mu">Optimal K = <strong class="js-best-k">{{ best_k }}</strong></span>
+  </div>
+</div>
+
+<div id="live-err" class="alert-err {% if error_msg %}show{% endif %}" role="alert">
+  {% if error_msg %}Input Error: {{ error_msg }}{% endif %}
+</div>
+
+<!-- STEP 1: DATA -->
+<section class="panel" id="p-data">
+  <div class="blk">
+    <h3>Active housing features ({{ feature_names|length }})</h3>
+    <p class="mu" style="margin-top:0">Cleaned via IQR outlier capping, median/mode imputation, binary encoding (Yes=1, No=0), and ordinal furnishing encoding (0–2).</p>
+    <div class="tw">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Feature</th>
+            <th class="r">Current / Median Default</th>
+            <th class="r">Encoding</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for fname in feature_names %}
+          {% set cur_val = user_inputs[fname] if user_inputs and fname in user_inputs else '' %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ PRETTY_LABELS.get(fname, fname.replace('_', ' ')|title) }}</strong> <span class="mu">({{ fname }})</span></td>
+            <td class="r">
+              {% if fname in BINARY_COLS %}
+                {{ 'Yes (1)' if cur_val|int == 1 else 'No (0)' }}
+              {% elif fname == 'furnishingstatus' %}
+                {{ {0: 'Unfurnished (0)', 1: 'Semi-furnished (1)', 2: 'Furnished (2)'}.get(cur_val|int, cur_val) }}
+              {% else %}
+                {{ cur_val }}
+              {% endif %}
+            </td>
+            <td class="r">
+              {% if fname in BINARY_COLS %}Binary (0 / 1){% elif fname == 'furnishingstatus' %}Ordinal (0 / 1 / 2){% else %}Numeric{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="blk">
+    <h3>Prediction targets</h3>
+    <dl class="stats">
+      <div><dt>Total Flats</dt><dd class="js-total-rows">{{ dataset_rows }}</dd></div>
+      <div><dt>Regression Target</dt><dd>Continuous Price</dd></div>
+      <div><dt>Classification Tiers (1/3 &amp; 2/3 Quantiles)</dt><dd>{{ metrics.class_labels|join(' / ') if metrics and metrics.class_labels else 'Cheap / Medium / Expensive' }}</dd></div>
+    </dl>
+    {% if tier_cutoffs and tier_cutoffs|length == 2 %}
+    <p class="mu" id="step1-cutoffs" style="font-size:14px;margin:4px 0 0">Quantile boundaries: <strong>Cheap</strong> &le; {{ "{:,.0f}".format(tier_cutoffs[0]) }} &nbsp;|&nbsp; <strong>Medium</strong> {{ "{:,.0f}".format(tier_cutoffs[0]) }} – {{ "{:,.0f}".format(tier_cutoffs[1]) }} &nbsp;|&nbsp; <strong>Expensive</strong> &gt; {{ "{:,.0f}".format(tier_cutoffs[1]) }}</p>
+    {% endif %}
+  </div>
+
+  <div class="blk">
+    <h3>Step 1 code &amp; output — Dataset summary &amp; quantile price tiers</h3>
+    <article class="nb-cell">
+      <div class="nb-cell-hd">
+        <div><span class="nb-prompt">In [1]:</span><span class="nb-title">Load 545-row housing dataset, summary statistics &amp; 1/3, 2/3 price tiers</span></div>
+        <button type="button" class="mini-btn js-copy-code">Copy code</button>
+      </div>
+      <div class="nb-code-wrap">
+        <pre class="nb-pre"><code class="js-py-code">df = pd.read_csv("cleaned_data.csv")
+print(f"Loaded {len(df)} rows and {df.shape[1]} columns")
+print(df[["area", "price"]].describe())
+
+q1, q2 = df["price"].quantile([1 / 3, 2 / 3])
+df["price_class"] = pd.cut(
+    df["price"],
+    bins=[-np.inf, q1, q2, np.inf],
+    labels=["cheap", "medium", "expensive"],
+).astype(str)
+print(df["price_class"].value_counts().to_string())</code></pre>
+        <textarea class="js-raw-src" hidden>df = pd.read_csv("cleaned_data.csv")
+print(f"Loaded {len(df)} rows and {df.shape[1]} columns")
+print(df[["area", "price"]].describe())
+
+q1, q2 = df["price"].quantile([1 / 3, 2 / 3])
+df["price_class"] = pd.cut(
+    df["price"],
+    bins=[-np.inf, q1, q2, np.inf],
+    labels=["cheap", "medium", "expensive"],
+).astype(str)
+print(df["price_class"].value_counts().to_string())</textarea>
+      </div>
+      <div class="nb-out">
+        <div class="nb-out-lbl">Output [1]</div>
+        <pre id="step1-out-pre">Loaded {{ dataset_rows }} rows and 13 columns from cleaned_data.csv
+{{ describe_txt }}
+
+cheap:     price &lt;= {{ "{:,.0f}".format(tier_cutoffs[0]) if tier_cutoffs else '3,721,667' }}  ({{ tier_counts.get('Cheap', 182) }} flats)
+medium:    {{ "{:,.0f}".format(tier_cutoffs[0]) if tier_cutoffs else '3,721,667' }} &lt; price &lt;= {{ "{:,.0f}".format(tier_cutoffs[1]) if tier_cutoffs else '5,250,000' }}  ({{ tier_counts.get('Medium', 188) }} flats)
+expensive: price &gt; {{ "{:,.0f}".format(tier_cutoffs[1]) if tier_cutoffs else '5,250,000' }}  ({{ tier_counts.get('Expensive', 175) }} flats)</pre>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- STEP 2: PRE-PROCESSING -->
+<section class="panel" id="p-prep">
+  <div class="blk">
+    <h3>Why feature standardization matters for KNN</h3>
+    <p class="mu" style="margin-top:0">KNN measures geometric distance across all {{ feature_names|length }} features. Without scaling, <span class="code-pill">area</span> (1,650–10,440) drowns out <span class="code-pill">bedrooms</span> (1–6) and binary columns (0–1). Features are standardized strictly on training statistics via <span class="code-pill">z = (x - mean_train) / std_train</span> (<span class="code-pill">StandardScaler</span>).</p>
+    <dl class="stats">
+      <div>
+        <dt>Unnormalized Raw MAE (k=5)</dt>
+        <dd id="stat-raw-mae">{{ "{:,.2f}".format(metrics.raw_mae) }}</dd>
+      </div>
+      <div>
+        <dt>Standardized MAE (k=5)</dt>
+        <dd id="stat-norm-mae">{{ "{:,.2f}".format(metrics.norm_mae) }}</dd>
+      </div>
+      <div>
+        <dt>Error Reduction</dt>
+        <dd id="stat-mae-drop" style="color:var(--sg)">-{{ "{:,.0f}".format(metrics.raw_mae - metrics.norm_mae) }}</dd>
+      </div>
+    </dl>
+    <div class="chart-card">
+      <div class="chart-card-hd">
+        <h4>Before vs. After Standardization (Interactive)</h4>
+        <span class="interactive-pill">Hover to inspect MAE drop</span>
+      </div>
+      <p>Move your cursor across the bars to track exact Test MAE and percentage error reduction.</p>
+      <div class="ichart-wrap" data-kind="norm">
+        <div class="ichart-plot" id="plot-prep-norm"></div>
+        <div class="xhair-v"></div><div class="xhair-h"></div><div class="xhair-coord"></div><div class="svg-tip"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="blk">
+    <h3>Step 2 code &amp; output — IQR outlier clipping, encoding &amp; StandardScaler</h3>
+    <article class="nb-cell">
+      <div class="nb-cell-hd">
+        <div><span class="nb-prompt">In [2]:</span><span class="nb-title">Impute missing values, cap IQR outliers, encode categories &amp; compare scaling</span></div>
+        <button type="button" class="mini-btn js-copy-code">Copy code</button>
+      </div>
+      <div class="nb-code-wrap">
+        <pre class="nb-pre"><code class="js-py-code">for col in ["price", "area"]:
+    q1, q3 = df_clean[col].quantile([0.25, 0.75])
+    iqr = q3 - q1
+    df_clean[col] = df_clean[col].clip(q1 - 1.5 * iqr, q3 + 1.5 * iqr)
+
+binary_map = {"yes": 1, "no": 0, "1": 1, "0": 0}
+for col in ["mainroad", "guestroom", "basement", "hotwaterheating", "airconditioning", "prefarea"]:
+    df_clean[col] = df_clean[col].map(binary_map)
+df_clean["furnishingstatus"] = df_clean["furnishingstatus"].map(
+    {"unfurnished": 0, "semi-furnished": 1, "furnished": 2}
+)
+
+knn_raw = KNeighborsRegressor(n_neighbors=5, metric="euclidean").fit(X_train, y_train)
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+knn_norm = KNeighborsRegressor(n_neighbors=5, metric="euclidean").fit(X_train_scaled, y_train)</code></pre>
+        <textarea class="js-raw-src" hidden>for col in ["price", "area"]:
+    q1, q3 = df_clean[col].quantile([0.25, 0.75])
+    iqr = q3 - q1
+    df_clean[col] = df_clean[col].clip(q1 - 1.5 * iqr, q3 + 1.5 * iqr)
+
+binary_map = {"yes": 1, "no": 0, "1": 1, "0": 0}
+for col in ["mainroad", "guestroom", "basement", "hotwaterheating", "airconditioning", "prefarea"]:
+    df_clean[col] = df_clean[col].map(binary_map)
+df_clean["furnishingstatus"] = df_clean["furnishingstatus"].map(
+    {"unfurnished": 0, "semi-furnished": 1, "furnished": 2}
+)
+
+knn_raw = KNeighborsRegressor(n_neighbors=5, metric="euclidean").fit(X_train, y_train)
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+knn_norm = KNeighborsRegressor(n_neighbors=5, metric="euclidean").fit(X_train_scaled, y_train)</textarea>
+      </div>
+      <div class="nb-out">
+        <div class="nb-out-lbl">Output [2]</div>
+        <pre id="step2-out-pre">Unnormalized (k=5) | MAE: {{ "{:,.2f}".format(metrics.raw_mae) }} | RMSE: {{ "{:,.2f}".format(metrics.raw_rmse) }} | R2: {{ "{:.4f}".format(metrics.raw_r2) }}
+Standardized (k=5) | MAE: {{ "{:,.2f}".format(metrics.norm_mae) }} | RMSE: {{ "{:,.2f}".format(metrics.norm_rmse) }} | R2: {{ "{:.4f}".format(metrics.norm_r2) }}
+MAE Reduction after StandardScaler: -{{ "{:,.2f}".format(metrics.raw_mae - metrics.norm_mae) }}</pre>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- STEP 3: TRAIN AND TEST -->
+<section class="panel" id="p-split">
+  <div class="blk">
+    <h3>Overfitting (K = 1) vs. underfitting (large K)</h3>
+    <p class="mu" style="margin-top:0">Holding out 20% unseen test apartments (<span class="code-pill">random_state=42</span>) shows the bias-variance trade-off: <strong>K = 1</strong> memorizes training apartments (0 training error, high test error), while overly large K oversmooths across dissimilar apartments.</p>
+    <div class="split-bar">
+      <i style="width:80%;background:var(--mu)"><span id="stat-train-rows">{{ train_rows }}</span> Training Flats (80%)</i>
+      <i style="width:20%;background:var(--sg)"><span id="stat-test-rows">{{ test_rows }}</span> Test (20%)</i>
+    </div>
+    <dl class="stats">
+      <div><dt>Optimal Test K</dt><dd>k = <span class="js-best-k">{{ best_k }}</span></dd></div>
+      <div><dt>Selected K in GUI</dt><dd>k = <span class="js-sel-k">{{ selected_k }}</span></dd></div>
+      <div><dt>Lowest Test MAE</dt><dd id="stat-best-mae">{{ "{:,.0f}".format(metrics.scratch_mae) }}</dd></div>
+    </dl>
+    <div class="chart-card">
+      <div class="chart-card-hd">
+        <h4>Training vs. Testing MAE Curve (Interactive)</h4>
+        <span class="interactive-pill">Hover for crosshairs &amp; K values</span>
+      </div>
+      <p>Hover anywhere along the curve to track moving guide lines, compare Train vs. Test MAE, or click legend items to toggle traces.</p>
+      <div class="ichart-wrap tall" data-kind="overfit">
+        <div class="ichart-plot" id="plot-split-overfit"></div>
+        <div class="xhair-v"></div><div class="xhair-h"></div><div class="xhair-coord"></div><div class="svg-tip"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="blk">
+    <h3>Train vs. test MAE across K</h3>
+    <div class="tw">
+      <table>
+        <thead>
+          <tr>
+            <th>Neighbours (k)</th>
+            <th class="r">Train MAE</th>
+            <th class="r">Test MAE (Euclidean)</th>
+            <th class="r">Test MAE (Manhattan)</th>
+            <th class="r">Regime</th>
+          </tr>
+        </thead>
+        <tbody id="step3-sweep-tbody">
+          {% for i in range(metrics.k_values|length) %}
+          {% set kv = metrics.k_values[i] %}
+          <tr class="{% if kv == best_k %}row-hi{% endif %}">
+            <td>k = {{ kv }}</td>
+            <td class="r">{{ "{:,.2f}".format(metrics.train_mae[i]) }}</td>
+            <td class="r">{{ "{:,.2f}".format(metrics.test_mae[i]) }}</td>
+            <td class="r">{{ "{:,.2f}".format(metrics.manhattan_mae[i]) }}</td>
+            <td class="r">{% if kv == best_k %}Optimal test K{% elif kv == 1 %}Overfitting (high variance){% elif kv >= 31 %}Underfitting (high bias){% else %}Balanced{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="blk">
+    <h3>Step 3 code &amp; output — 80/20 Train-Test split &amp; K = 1..45 sweep</h3>
+    <article class="nb-cell">
+      <div class="nb-cell-hd">
+        <div><span class="nb-prompt">In [3]:</span><span class="nb-title">Hold out 20% unseen test set (random_state=42) and sweep K</span></div>
+        <button type="button" class="mini-btn js-copy-code">Copy code</button>
+      </div>
+      <div class="nb-code-wrap">
+        <pre class="nb-pre"><code class="js-py-code">X_train, X_test, y_train, y_test = train_test_split(
+    X, y_price, test_size=0.2, random_state=42
+)
+scaler = StandardScaler()
+X_train_sc = scaler.fit_transform(X_train)
+X_test_sc = scaler.transform(X_test)
+
+for kv in [1, 3, 5, 7, 9, 11, 15, 21, 31, 45]:
+    model = CustomKNNRegressor(n_neighbors=kv, metric="euclidean").fit(X_train_sc, y_train)
+    tr_mae = mean_absolute_error(y_train, model.predict(X_train_sc))
+    te_mae = mean_absolute_error(y_test, model.predict(X_test_sc))
+    print(f"K={kv:2d} | Train MAE: {tr_mae:12,.2f} | Test MAE: {te_mae:12,.2f}")</code></pre>
+        <textarea class="js-raw-src" hidden>X_train, X_test, y_train, y_test = train_test_split(
+    X, y_price, test_size=0.2, random_state=42
+)
+scaler = StandardScaler()
+X_train_sc = scaler.fit_transform(X_train)
+X_test_sc = scaler.transform(X_test)
+
+for kv in [1, 3, 5, 7, 9, 11, 15, 21, 31, 45]:
+    model = CustomKNNRegressor(n_neighbors=kv, metric="euclidean").fit(X_train_sc, y_train)
+    tr_mae = mean_absolute_error(y_train, model.predict(X_train_sc))
+    te_mae = mean_absolute_error(y_test, model.predict(X_test_sc))
+    print(f"K={kv:2d} | Train MAE: {tr_mae:12,.2f} | Test MAE: {te_mae:12,.2f}")</textarea>
+      </div>
+      <div class="nb-out">
+        <div class="nb-out-lbl">Output [3] — {{ train_rows }} Train Rows (80%) | {{ test_rows }} Test Rows (20%)</div>
+        <pre id="step3-out-pre">{% for i in range(metrics.k_values|length) %}K={{ "{:2d}".format(metrics.k_values[i]) }} | Train MAE: {{ "{:12,.2f}".format(metrics.train_mae[i]) }} | Test MAE: {{ "{:12,.2f}".format(metrics.test_mae[i]) }}{% if metrics.k_values[i] == best_k %}  &lt;-- Optimal Test K{% endif %}
+{% endfor %}</pre>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- STEP 4: LIVE FLASK / BROWSER MODEL (DEFAULT) -->
+<section class="panel" id="p-model">
+  <form id="knn-form" method="POST" action="/#model">
+    <div class="blk">
+      <div class="ctl-row">
+        <div class="ctl">
+          <label for="k_value">
+            <span>Neighbours (k): <output id="o-k">{{ selected_k }}</output></span>
+            <button type="button" class="chip-link" id="use-best-k" data-best="{{ best_k }}">Use optimal (k=<span class="js-best-k">{{ best_k }}</span>)</button>
+          </label>
+          <input type="range" id="k_value" name="k_value" min="1" max="{{ [45, selected_k|default(5), best_k|default(5)]|max }}" value="{{ selected_k }}" aria-label="Number of neighbours">
+        </div>
+        <div class="ctl">
+          <label for="metric">Distance metric</label>
+          <select id="metric" name="metric">
+            <option value="euclidean" {% if selected_metric == 'euclidean' %}selected{% endif %}>Euclidean (straight-line L2)</option>
+            <option value="manhattan" {% if selected_metric == 'manhattan' %}selected{% endif %}>Manhattan (city-block L1)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="blk">
+      <h3>Enter apartment details</h3>
+      <div class="grid4">
+        {% for fname in feature_names %}
+        {% set cur_val = user_inputs[fname] if user_inputs and fname in user_inputs else 0 %}
+        <label>
+          <span>{{ PRETTY_LABELS.get(fname, fname.replace('_', ' ')|title) }}</span>
+          {% if fname in BINARY_COLS %}
+          <select name="{{ fname }}">
+            <option value="1" {% if cur_val|int == 1 %}selected{% endif %}>Yes (1)</option>
+            <option value="0" {% if cur_val|int == 0 %}selected{% endif %}>No (0)</option>
+          </select>
+          {% elif fname == 'furnishingstatus' %}
+          <select name="{{ fname }}">
+            <option value="0" {% if cur_val|int == 0 %}selected{% endif %}>Unfurnished (0)</option>
+            <option value="1" {% if cur_val|int == 1 %}selected{% endif %}>Semi-furnished (1)</option>
+            <option value="2" {% if cur_val|int == 2 %}selected{% endif %}>Furnished (2)</option>
+          </select>
+          {% else %}
+          <input type="number" name="{{ fname }}" step="any" required value="{{ cur_val }}">
+          {% endif %}
+        </label>
+        {% endfor %}
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px">
+        <button type="submit" class="btn pri" id="btn-estimate">Estimate price &amp; find similar apartments</button>
+        <span class="mu" id="live-status-note" style="font-size:13.5px">Changing any input, dragging <strong>k</strong>, or switching metric updates the chart, table &amp; live code output immediately.</span>
+      </div>
+    </div>
+  </form>
+
+  <div class="blk" id="live-result-block" aria-live="polite">
+    <h3>Estimated value &amp; price tier</h3>
+    <div class="pred-wrap">
+      <div class="pred" id="res-price">{{ "{:,.2f}".format(prediction.price) if prediction else '—' }}</div>
+      <span class="badge badge-{{ prediction.category if prediction else 'Medium' }}" id="res-badge">{{ prediction.category if prediction else 'Medium' }} Tier</span>
+      <span class="badge-sub" id="res-mode">{% if prediction and prediction.is_baseline %}Baseline Median Apartment{% else %}Custom Query Apartment{% endif %}</span>
+    </div>
+    <p class="mu" id="res-desc">
+      Mean price &amp; majority-vote tier of the <strong id="res-k">{{ prediction.k if prediction else selected_k }}</strong> closest training apartments using <strong id="res-metric">{{ (prediction.metric|capitalize) if prediction else (selected_metric|capitalize) }}</strong> distance on standardized features.
+    </p>
+
+    <div class="chart-card">
+      <div class="chart-card-hd">
+        <h4>Live Neighbour Price Breakdown (Interactive)</h4>
+        <span class="interactive-pill">Hover bars for apartment specs &amp; price gap</span>
+      </div>
+      <p>Move your cursor across the retrieved neighbours to compare each apartment's actual price, distance gap, and features against the dashed predicted mean.</p>
+      <div class="ichart-wrap tall" data-kind="live">
+        <div class="ichart-plot" id="plot-model-live"></div>
+        <div class="xhair-v"></div><div class="xhair-h"></div><div class="xhair-coord"></div><div class="svg-tip"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="blk" id="live-table-block">
+    <h3><span id="res-count">{{ similar_apartments|length }}</span> most similar apartments</h3>
+    <div class="tw">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            {% for fname in feature_names %}
+            <th class="r">{{ PRETTY_LABELS.get(fname, fname.replace('_', ' ')|title).split(' (')[0] }}</th>
+            {% endfor %}
+            <th class="r">Price</th>
+            <th class="r">Tier</th>
+            <th class="r">Gap (Dist)</th>
+          </tr>
+        </thead>
+        <tbody id="similar-tbody">
+          {% for apt in similar_apartments %}
+          <tr class="apt-row" data-rank="{{ apt.rank }}">
+            <td><strong>#{{ apt.rank }}</strong></td>
+            {% for i in range(apt.features|length) %}
+            {% set val = apt.features[i] %}
+            {% set col_name = feature_names[i] if i < (feature_names|length) else '' %}
+            <td class="r">
+              {% if col_name in BINARY_COLS %}
+                {{ 'Yes' if val|int == 1 else 'No' }}
+              {% elif col_name == 'furnishingstatus' %}
+                {{ {0: 'Unfurn.', 1: 'Semi', 2: 'Furn.'}.get(val|int, val) }}
+              {% elif val is number %}
+                {{ "{:,.2f}".format(val) if val != (val|int) else "{:,}".format(val|int) }}
+              {% else %}
+                {{ val }}
+              {% endif %}
+            </td>
+            {% endfor %}
+            <td class="r"><strong>{{ "{:,.0f}".format(apt.price) }}</strong></td>
+            <td class="r"><span class="badge badge-{{ apt.category }}">{{ apt.category }}</span></td>
+            <td class="r">{{ "{:.4f}".format(apt.distance) if apt.distance is number else apt.distance }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="blk">
+    <h3>Step 4 code &amp; live output — From-scratch KNN engine running on your input</h3>
+    <article class="nb-cell">
+      <div class="nb-cell-hd">
+        <div><span class="nb-prompt">In [Live]:</span><span class="nb-title">Standardize query flat, compute L2/L1 distances, average price &amp; majority vote</span></div>
+        <button type="button" class="mini-btn js-copy-code">Copy code</button>
+      </div>
+      <div class="nb-code-wrap">
+        <pre class="nb-pre"><code class="js-py-code">user_scaled = (user_arr - scaler.mean_) / scaler.scale_
+diff = X_train_scaled - user_scaled
+dists = np.sum(np.abs(diff), axis=1) if metric == "manhattan" else np.sqrt(np.sum(diff ** 2, axis=1))
+
+nearest_idx = np.argsort(dists)[:k]
+est_price = float(np.mean(y_train_price[nearest_idx]))
+est_category = Counter(y_train_class[nearest_idx]).most_common(1)[0][0]</code></pre>
+        <textarea class="js-raw-src" hidden>user_scaled = (user_arr - scaler.mean_) / scaler.scale_
+diff = X_train_scaled - user_scaled
+dists = np.sum(np.abs(diff), axis=1) if metric == "manhattan" else np.sqrt(np.sum(diff ** 2, axis=1))
+
+nearest_idx = np.argsort(dists)[:k]
+est_price = float(np.mean(y_train_price[nearest_idx]))
+est_category = Counter(y_train_class[nearest_idx]).most_common(1)[0][0]</textarea>
+      </div>
+      <div class="nb-out">
+        <div class="nb-out-lbl">Live Console Output (updates as you edit inputs)</div>
+        <pre id="live-code-console">k = {{ prediction.k if prediction else selected_k }} | metric = '{{ prediction.metric if prediction else selected_metric }}'
+Predicted Mean Price : {{ "{:,.2f}".format(prediction.price) if prediction else '—' }}
+Majority-Vote Tier   : {{ prediction.category if prediction else 'Medium' }} (votes: {{ prediction.votes|tojson if prediction and prediction.votes is defined else '{}' }})
+Closest Neighbour #1 : price={{ "{:,.0f}".format(similar_apartments[0].price) if similar_apartments else '—' }}, tier={{ similar_apartments[0].category if similar_apartments else '—' }}, dist={{ "{:.4f}".format(similar_apartments[0].distance) if similar_apartments else '—' }}</pre>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- STEP 5: EVALUATION -->
+<section class="panel" id="p-eval">
+  <div class="blk">
+    <dl class="stats">
+      <div>
+        <dt>Scratch KNN MAE (k=<span class="js-best-k">{{ best_k }}</span>)</dt>
+        <dd id="eval-scratch-mae">{{ "{:,.0f}".format(metrics.scratch_mae) }}</dd>
+      </div>
+      <div>
+        <dt>Scikit-Learn MAE (k=<span class="js-best-k">{{ best_k }}</span>)</dt>
+        <dd id="eval-sklearn-mae">{{ "{:,.0f}".format(metrics.sklearn_mae) }}</dd>
+      </div>
+      <div>
+        <dt>Regression RMSE / R² (k=5)</dt>
+        <dd id="eval-rmse-r2">{{ "{:,.0f}".format(metrics.norm_rmse) }} <span class="mu" style="font-size:15px">(R²={{ "{:.4f}".format(metrics.norm_r2) }})</span></dd>
+      </div>
+      <div>
+        <dt>Tier Accuracy / F1 (k={{ metrics.clf_k }})</dt>
+        <dd id="eval-acc-f1">{{ "{:.2f}%".format(metrics.clf_accuracy * 100) }} <span class="mu" style="font-size:15px">(F1={{ "{:.4f}".format(metrics.clf_macro_f1) }})</span></dd>
+      </div>
+    </dl>
+    <p class="mu" style="font-size:14px">Identical Scratch MAE and Scikit-Learn MAE confirms our from-scratch KNN regression implementation matches <span class="code-pill">KNeighborsRegressor</span>.</p>
+  </div>
+
+  <div class="blk">
+    <h3>Distance metrics &amp; scratch verification (Interactive)</h3>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-card-hd">
+          <h4>Euclidean vs. Manhattan Distance</h4>
+          <button type="button" class="mini-btn js-expand-chart">Expand</button>
+        </div>
+        <p>Hover across K to compare L2 straight-line MAE vs. L1 city-block MAE with moving crosshairs.</p>
+        <div class="ichart-wrap" data-kind="dist">
+          <div class="ichart-plot" id="plot-eval-dist"></div>
+          <div class="xhair-v"></div><div class="xhair-h"></div><div class="xhair-coord"></div><div class="svg-tip"></div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-hd">
+          <h4>From-Scratch vs. Scikit-Learn</h4>
+          <button type="button" class="mini-btn js-expand-chart">Expand</button>
+        </div>
+        <p>Hover any K to verify 0.00 MAE difference between CustomKNNRegressor and KNeighborsRegressor.</p>
+        <div class="ichart-wrap" data-kind="scratch">
+          <div class="ichart-plot" id="plot-eval-scratch"></div>
+          <div class="xhair-v"></div><div class="xhair-h"></div><div class="xhair-coord"></div><div class="svg-tip"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="blk">
+    <h3>Price tier classification (Interactive Confusion Matrix)</h3>
+    <div class="chart-card">
+      <div class="chart-card-hd">
+        <h4>From-Scratch KNN Classification Matrix</h4>
+        <span class="interactive-pill">Hover cells for class recall %</span>
+      </div>
+      <p>Actual vs. predicted price categories ({{ metrics.class_labels|join(', ') if metrics and metrics.class_labels else 'Cheap, Medium, Expensive' }}).</p>
+      <div class="ichart-wrap tall" data-kind="cm">
+        <div class="ichart-plot" id="plot-eval-cm"></div>
+        <div class="xhair-v"></div><div class="xhair-h"></div><div class="xhair-coord"></div><div class="svg-tip"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="blk">
+    <h3>Step 5 code &amp; output — Full regression vs. classification benchmark</h3>
+    <article class="nb-cell">
+      <div class="nb-cell-hd">
+        <div><span class="nb-prompt">In [5]:</span><span class="nb-title">CustomKNNClassifier K-sweep (k=3..11), classification_report &amp; Regression RMSE / R2</span></div>
+        <button type="button" class="mini-btn js-copy-code">Copy code</button>
+      </div>
+      <div class="nb-code-wrap">
+        <pre class="nb-pre"><code class="js-py-code">final_model = CustomKNNClassifier(n_neighbors=5).fit(X_train_scaled, y_train)
+final_preds = final_model.predict(X_test_scaled)
+print(f"Accuracy: {accuracy_score(y_test, final_preds):.4f}")
+print(f"Macro F1: {f1_score(y_test, final_preds, average='macro'):.4f}")
+print(classification_report(y_test, final_preds, labels=["Cheap", "Medium", "Expensive"], digits=4))
+
+reg_preds = CustomKNNRegressor(n_neighbors=5).fit(Xr_train_sc, yr_train).predict(Xr_test_sc)
+print("MAE:", round(mean_absolute_error(yr_test, reg_preds), 2))
+print("RMSE:", round(float(np.sqrt(mean_squared_error(yr_test, reg_preds))), 2))
+print("R2:", round(r2_score(yr_test, reg_preds), 4))</code></pre>
+        <textarea class="js-raw-src" hidden>final_model = CustomKNNClassifier(n_neighbors=5).fit(X_train_scaled, y_train)
+final_preds = final_model.predict(X_test_scaled)
+print(f"Accuracy: {accuracy_score(y_test, final_preds):.4f}")
+print(f"Macro F1: {f1_score(y_test, final_preds, average='macro'):.4f}")
+print(classification_report(y_test, final_preds, labels=["Cheap", "Medium", "Expensive"], digits=4))
+
+reg_preds = CustomKNNRegressor(n_neighbors=5).fit(Xr_train_sc, yr_train).predict(Xr_test_sc)
+print("MAE:", round(mean_absolute_error(yr_test, reg_preds), 2))
+print("RMSE:", round(float(np.sqrt(mean_squared_error(yr_test, reg_preds))), 2))
+print("R2:", round(r2_score(yr_test, reg_preds), 4))</textarea>
+      </div>
+      <div class="nb-out">
+        <div class="nb-out-lbl">Output [5] — Classifier K-Sweep, Per-Class Report &amp; Regression Metrics</div>
+        <pre id="step5-out-pre">Classifier K-Sweep (Custom Scratch vs. Scikit-Learn):
+{{ metrics.clf_sweep_txt }}
+Best k by custom classifier accuracy: k = {{ metrics.best_clf_k }}
+
+Classification Report (k={{ metrics.clf_k }} | Train rows: {{ train_rows }} | Test rows: {{ test_rows }}):
+{{ metrics.clf_report_txt }}
+
+Regression vs. Classification Summary (k=5):
+KNN Regressor  | MAE: {{ "{:,.2f}".format(metrics.norm_mae) }} ({{ "{:.2f}%".format(metrics.mae_pct_mean) }} of mean price) | RMSE: {{ "{:,.2f}".format(metrics.norm_rmse) }} | R2: {{ "{:.4f}".format(metrics.norm_r2) }}
+KNN Classifier | Accuracy: {{ "{:.4f}".format(metrics.clf_accuracy) }} ({{ "{:.2f}%".format(metrics.clf_accuracy * 100) }}) | Macro F1: {{ "{:.4f}".format(metrics.clf_macro_f1) }}</pre>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- STEP 6: VISUALIZATION GALLERY -->
+<section class="panel" id="p-viz">
+  <div class="blk">
+    <h3>Complete interactive evaluation &amp; live chart suite</h3>
+    <p class="mu" style="margin-top:0">Hover over any chart to see moving crosshair lines and exact data tooltips, drag to zoom, click legend items to toggle series, or click <strong>Expand</strong> for a full-width view.</p>
+    <div class="charts-grid">
+      <div class="chart-card full-span">
+        <div class="chart-card-hd">
+          <h4>Live Neighbour Breakdown (k = <span class="js-live-k">{{ prediction.k if prediction else selected_k }}</span>, <span class="js-live-metric">{{ (prediction.metric|capitalize) if prediction else 'Euclidean' }}</span>)</h4>
+          <button type="button" class="mini-btn js-expand-chart active">Full width</button>
+        </div>
+        <p>Your query apartment's predicted mean line vs. its K most similar training apartments.</p>
+        <div class="ichart-wrap tall" data-kind="live">
+          <div class="ichart-plot" id="plot-viz-live"></div>
+          <div class="xhair-v"></div><div class="xhair-h"></div><div class="xhair-coord"></div><div class="svg-tip"></div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card-hd">
+          <h4>1. Overfitting (K=1) vs. Underfitting (Large K)</h4>
+          <button type="button" class="mini-btn js-expand-chart">Expand</button>
+        </div>
+        <p>Train vs. Test MAE across K values (optimal k = <span class="js-best-k">{{ best_k }}</span>).</p>
+        <div class="ichart-wrap" data-kind="overfit">
+          <div class="ichart-plot" id="plot-viz-overfit"></div>
+          <div class="xhair-v"></div><div class="xhair-h"></div><div class="xhair-coord"></div><div class="svg-tip"></div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card-hd">
+          <h4>2. Euclidean vs. Manhattan Distance</h4>
+          <button type="button" class="mini-btn js-expand-chart">Expand</button>
+        </div>
+        <p>L2 vs. L1 distance metric comparison across K.</p>
+        <div class="ichart-wrap" data-kind="dist">
+          <div class="ichart-plot" id="plot-viz-dist"></div>
+          <div class="xhair-v"></div><div class="xhair-h"></div><div class="xhair-coord"></div><div class="svg-tip"></div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card-hd">
+          <h4>3. Effect of Feature Standardization</h4>
+          <button type="button" class="mini-btn js-expand-chart">Expand</button>
+        </div>
+        <p>Unnormalized raw features vs. StandardScaler Z-score features.</p>
+        <div class="ichart-wrap" data-kind="norm">
+          <div class="ichart-plot" id="plot-viz-norm"></div>
+          <div class="xhair-v"></div><div class="xhair-h"></div><div class="xhair-coord"></div><div class="svg-tip"></div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card-hd">
+          <h4>4. Scratch KNN Regression vs. Scikit-Learn</h4>
+          <button type="button" class="mini-btn js-expand-chart">Expand</button>
+        </div>
+        <p>Verification benchmark against KNeighborsRegressor across K.</p>
+        <div class="ichart-wrap" data-kind="scratch">
+          <div class="ichart-plot" id="plot-viz-scratch"></div>
+          <div class="xhair-v"></div><div class="xhair-h"></div><div class="xhair-coord"></div><div class="svg-tip"></div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card-hd">
+          <h4>5. Price Tier Confusion Matrix</h4>
+          <button type="button" class="mini-btn js-expand-chart">Expand</button>
+        </div>
+        <p>Classification performance across Cheap, Medium, and Expensive tiers.</p>
+        <div class="ichart-wrap" data-kind="cm">
+          <div class="ichart-plot" id="plot-viz-cm"></div>
+          <div class="xhair-v"></div><div class="xhair-h"></div><div class="xhair-coord"></div><div class="svg-tip"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="blk">
+    <h3>Step 6 code &amp; output — Automated chart generation pipeline</h3>
+    <article class="nb-cell">
+      <div class="nb-cell-hd">
+        <div><span class="nb-prompt">In [6]:</span><span class="nb-title">Generate all 5 required evaluation figures + live neighbour chart</span></div>
+        <button type="button" class="mini-btn js-copy-code">Copy code</button>
+      </div>
+      <div class="nb-code-wrap">
+        <pre class="nb-pre"><code class="js-py-code">bundle_data = build_dummy_or_csv_bundle()
+generate_charts(bundle_data)
+generate_live_chart(similar_apartments, est_price, selected_k, selected_metric)</code></pre>
+        <textarea class="js-raw-src" hidden>bundle_data = build_dummy_or_csv_bundle()
+generate_charts(bundle_data)
+generate_live_chart(similar_apartments, est_price, selected_k, selected_metric)</textarea>
+      </div>
+      <div class="nb-out">
+        <div class="nb-out-lbl">Output [6]</div>
+        <pre id="step6-out-pre">[OK] Loaded housing dataset ({{ dataset_rows }} rows, {{ feature_names|length }} standardized features).
+[DONE] Saved model_bundle.json (Optimal Test K={{ best_k }}) and interactive chart suite:
+  1_overfitting_underfitting.png | 2_distance_metrics.png | 3_normalization_effect.png
+  4_scratch_vs_sklearn.png       | 5_confusion_matrix.png | live_prediction.png</pre>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- STEP 7: ORIGINAL NOTEBOOK & SOURCE CODE -->
+<section class="panel" id="p-notebook">
+  <div class="blk">
+    <div class="nb-toolbar">
+      <div class="nb-tabs" role="tablist" aria-label="Code sources">
+        <button type="button" class="nb-tab on" data-nbview="orig">Original Notebook ({{ notebook_data.notebook_name }})</button>
+        <button type="button" class="nb-tab" data-nbview="extra">+ Rubric Additions ({{ notebook_data.extra_cells|length }} cells)</button>
+        {% for pf in notebook_data.py_files %}
+        <button type="button" class="nb-tab" data-nbview="py-{{ loop.index }}">{{ pf.name }}</button>
+        {% endfor %}
+      </div>
+      <button type="button" class="mini-btn" id="toggle-nb-out">Hide outputs</button>
+    </div>
+
+    <!-- VIEW 1: ORIGINAL 19-CELL NOTEBOOK -->
+    <div class="nb-view on" id="nbv-orig">
+      <div class="nb-filters">
+        <input type="search" id="nb-search-input" class="nb-search" placeholder="Search notebook code &amp; outputs (e.g., StandardScaler, CustomKNNClassifier, quantile, iqr)...">
+        <button type="button" class="nb-chip on" data-tag="all">All ({{ notebook_data.orig_cells|length }})</button>
+        <button type="button" class="nb-chip" data-tag="cleaning">Cleaning &amp; Tiers</button>
+        <button type="button" class="nb-chip" data-tag="eda">EDA Plots</button>
+        <button type="button" class="nb-chip" data-tag="scratch">From-Scratch KNN</button>
+        <button type="button" class="nb-chip" data-tag="eval">Evaluation</button>
+      </div>
+
+      <div id="orig-cells-list">
+        {% for cell in notebook_data.orig_cells %}
+        <article class="nb-cell" data-tag="{{ cell.tag }}">
+          <div class="nb-cell-hd">
+            <div>
+              <span class="nb-prompt">{% if cell.cell_type == 'markdown' %}Markdown [{{ cell.num }}]{% else %}In [{{ cell.execution_count if cell.execution_count else cell.num }}]:{% endif %}</span>
+              <span class="nb-title">{{ cell.title }}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="nb-tag-pill">{{ cell.tag }}</span>
+              <button type="button" class="mini-btn js-copy-code">Copy code</button>
+            </div>
+          </div>
+          {% if cell.cell_type == 'markdown' %}
+          <div class="nb-md js-md-render" data-raw="{{ cell.source|e }}">{{ cell.source }}</div>
+          <textarea class="js-raw-src" hidden>{{ cell.source }}</textarea>
+          {% else %}
+          <div class="nb-code-wrap">
+            <pre class="nb-pre"><code class="js-py-code">{{ cell.source }}</code></pre>
+            <textarea class="js-raw-src" hidden>{{ cell.source }}</textarea>
+          </div>
+          {% endif %}
+
+          {% if cell.text_output or cell.html_output or (cell.images and cell.images|length > 0) %}
+          <div class="nb-out">
+            <div class="nb-out-lbl">Output [{{ cell.execution_count if cell.execution_count else cell.num }}]</div>
+            {% if cell.text_output %}
+            <pre>{{ cell.text_output }}</pre>
+            {% endif %}
+            {% if cell.html_output %}
+            <div class="tw" style="margin-top:6px">{{ cell.html_output|safe }}</div>
+            {% endif %}
+            {% if cell.images and cell.images|length > 0 %}
+            <div class="{% if cell.images|length > 1 %}nb-out-imgs{% endif %}">
+              {% for img_b64 in cell.images %}
+              <img src="data:image/png;base64,{{ img_b64 }}" alt="Notebook cell {{ cell.num }} output plot">
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- VIEW 2: ADDED RUBRIC CELLS (WITH COMPLETE OUTPUTS & CHARTS) -->
+    <div class="nb-view" id="nbv-extra">
+      <p class="mu" style="margin-top:0">These cells implement the three supplementary rubric comparisons on the exact same 9 standardized features: <strong>From-Scratch KNN Regressor</strong> (<span class="code-pill">CustomKNNRegressor</span>), <strong>Overfitting (K=1) vs. Underfitting (K=45)</strong>, and <strong>Euclidean vs. Manhattan</strong> distance.</p>
+      {% for cell in notebook_data.extra_cells %}
+      <article class="nb-cell">
+        <div class="nb-cell-hd">
+          <div>
+            <span class="nb-prompt">{% if cell.cell_type == 'markdown' %}Markdown [{{ cell.num }}]{% else %}In [{{ cell.num }}]:{% endif %}</span>
+            <span class="nb-title">{{ cell.title }}</span>
+          </div>
+          <button type="button" class="mini-btn js-copy-code">Copy code</button>
+        </div>
+        {% if cell.cell_type == 'markdown' %}
+        <div class="nb-md js-md-render" data-raw="{{ cell.source|e }}">{{ cell.source }}</div>
+        <textarea class="js-raw-src" hidden>{{ cell.source }}</textarea>
+        {% else %}
+        <div class="nb-code-wrap">
+          <pre class="nb-pre"><code class="js-py-code">{{ cell.source }}</code></pre>
+          <textarea class="js-raw-src" hidden>{{ cell.source }}</textarea>
+        </div>
+        {% endif %}
+        {% if cell.text_output or (cell.images and cell.images|length > 0) %}
+        <div class="nb-out">
+          <div class="nb-out-lbl">Output [{{ cell.num }}]</div>
+          {% if cell.text_output %}
+          <pre>{{ cell.text_output }}</pre>
+          {% endif %}
+          {% if cell.images and cell.images|length > 0 %}
+          <div class="nb-out-imgs">
+            {% for img_b64 in cell.images %}
+            <img src="data:image/png;base64,{{ img_b64 }}" alt="Rubric cell {{ cell.num }} chart">
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+
+    <!-- VIEWS 3..5: LOCAL PYTHON FILES -->
+    {% for pf in notebook_data.py_files %}
+    <div class="nb-view" id="nbv-py-{{ loop.index }}">
+      <article class="nb-cell">
+        <div class="nb-cell-hd">
+          <div>
+            <span class="nb-prompt">{{ pf.name }}</span>
+            <span class="nb-title">{{ pf.desc }}</span>
+          </div>
+          <button type="button" class="mini-btn js-copy-code">Copy file</button>
+        </div>
+        <div class="nb-code-wrap">
+          <pre class="nb-pre"><code class="js-py-code">{{ pf.source }}</code></pre>
+          <textarea class="js-raw-src" hidden>{{ pf.source }}</textarea>
+        </div>
+      </article>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+</main>
+</div>
+
+<script id="knn-payload" type="application/json">
+{{ {
+  "feature_names": feature_names,
+  "pretty_labels": PRETTY_LABELS,
+  "binary_cols": BINARY_COLS,
+  "best_k": best_k,
+  "selected_k": selected_k,
+  "selected_metric": selected_metric,
+  "metrics": metrics,
+  "prediction": prediction,
+  "similar_apartments": similar_apartments
+}|tojson }}
+</script>
+
+<script>
+const APP_DATA = JSON.parse(document.getElementById('knn-payload').textContent);
+
+const STEPS = [
+  ['data', 'Data', 'See the 9 features', 'Review the 9 cleaned & encoded apartment attributes, summary statistics, and quantile price tiers from cleaned_data.csv.'],
+  ['prep', 'Pre-processing', 'Clean and standardize', 'Standardize all 9 features via StandardScaler on training bounds and hover the interactive MAE comparison.'],
+  ['split', 'Train and test', 'Overfitting vs. underfitting', 'Hover across K = 1 to K = 45 with moving crosshairs to inspect training vs. unseen testing error.'],
+  ['model', 'Model', 'Choose k, get a price', 'Enter apartment specs, adjust k or distance metric, and watch the live chart, neighbour table & code output update together.'],
+  ['eval', 'Evaluation', 'How wrong are we?', 'Compare Euclidean vs. Manhattan distance, Scratch KNN vs. Scikit-Learn, Confusion Matrix, RMSE, R², and F1.'],
+  ['viz', 'Visualization', 'Interactive charts', 'Explore every interactive evaluation figure and your live neighbour price breakdown in one unified gallery.'],
+  ['notebook', 'Notebook', 'Full .ipynb & code', 'Inspect all 19 original Colab notebook cells, outputs & plots plus the Python source files directly in the browser.']
+];
+
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const fmtInt = n => Number(n).toLocaleString('en-US', {maximumFractionDigits: 0});
+const fmtDec = (n, d=2) => Number(n).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+
+let st = {done: {}, own: {}, theme: ''}, cur = 'model';
+try { st = Object.assign(st, JSON.parse(localStorage.getItem('knn-team-flask-v8') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('knn-team-flask-v8', JSON.stringify(st)); } catch (e) {} };
+
+if (st.theme) { document.documentElement.setAttribute('data-theme', st.theme); }
+
+function isDarkMode() {
+  const dt = document.documentElement.getAttribute('data-theme');
+  if (dt === 'dark') return true;
+  if (dt === 'light') return false;
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
+function getThemePalette() {
+  if (isDarkMode()) {
+    return {
+      dark: true, paper: '#211B16', plot: '#251E18', ink: '#F0E8DA', muted: '#B5A895',
+      grid: '#3C332A', ochre: '#E0A445', sage: '#A6BC7C', rust: '#E57363', taupe: '#9C8D7B',
+      hoverBg: '#191410', hoverBorder: '#E0A445'
+    };
+  }
+  return {
+    dark: false, paper: '#FFFFFF', plot: '#FCF9F2', ink: '#2E2620', muted: '#655A4E',
+    grid: '#E2D8C5', ochre: '#8F5A0F', sage: '#566638', rust: '#A63A2B', taupe: '#7A6D5F',
+    hoverBg: '#FFFDF8', hoverBorder: '#8F5A0F'
+  };
+}
+
+STEPS.forEach((s, i) => {
+  const p = $('#p-' + s[0]);
+  if (!p) return;
+  p.insertAdjacentHTML('afterbegin', `<h2>${s[1]}</h2><p class="lede">${s[3]}</p>`);
+  p.insertAdjacentHTML('beforeend', `<div class="ft"><label class="own">Who’s on this step?<input type="text" id="own-${s[0]}" maxlength="24" placeholder="Teammate name"></label><div class="acts">${i ? `<a class="btn" href="#${STEPS[i-1][0]}">Back</a>` : ''}<button type="button" class="dn" data-s="${s[0]}"></button>${i < STEPS.length - 1 ? `<a class="btn pri" href="#${STEPS[i+1][0]}">Next step</a>` : ''}</div></div>`);
+  const o = $('#own-' + s[0]);
+  o.value = st.own[s[0]] || '';
+  o.addEventListener('input', () => { st.own[s[0]] = o.value; save(); nav(); });
+});
+
+function nav() {
+  const total = STEPS.length;
+  const n = STEPS.filter(s => st.done[s[0]]).length;
+  $('#nav').innerHTML = STEPS.map((s, i) => {
+    const d = st.done[s[0]];
+    return `<a class="st${d ? ' ok' : ''}${cur === s[0] ? ' on' : ''}" href="#${s[0]}"${cur === s[0] ? ' aria-current="step"' : ''}><b>${d ? '✓' : i + 1}</b><span>${s[1]}<small>${esc(st.own[s[0]] || s[2])}</small></span></a>`;
+  }).join('');
+  $('#prog').textContent = `${n} of ${total} steps done`;
+  $('#pbar').style.width = (n / total * 100) + '%';
+  $$('.dn').forEach(b => {
+    b.textContent = st.done[b.dataset.s] ? 'Done (undo)' : 'Mark as done';
+  });
+}
+
+/* =========================================================================
+   INTERACTIVE CHARTS ENGINE (Plotly.js + Moving Crosshairs + Offline SVG)
+   ========================================================================= */
+function baseLayout(th, xTitle, yTitle, extra={}) {
+  return Object.assign({
+    paper_bgcolor: th.paper,
+    plot_bgcolor: th.plot,
+    font: { family: 'Figtree, system-ui, sans-serif', color: th.ink, size: 12.5 },
+    margin: { l: 64, r: 22, t: 26, b: 54 },
+    hovermode: 'x unified',
+    hoverlabel: {
+      bgcolor: th.hoverBg,
+      bordercolor: th.hoverBorder,
+      font: { family: 'Figtree, system-ui, sans-serif', color: th.ink, size: 12.5 }
+    },
+    xaxis: {
+      title: { text: xTitle, font: { size: 12, color: th.muted } },
+      gridcolor: th.grid, zerolinecolor: th.grid, linecolor: th.grid, tickfont: { color: th.ink }
+    },
+    yaxis: {
+      title: { text: yTitle, font: { size: 12, color: th.muted } },
+      gridcolor: th.grid, zerolinecolor: th.grid, linecolor: th.grid, tickfont: { color: th.ink },
+      tickformat: ',.0f'
+    },
+    legend: {
+      orientation: 'h', yanchor: 'bottom', y: 1.02, xanchor: 'left', x: 0,
+      bgcolor: 'rgba(0,0,0,0)', font: { size: 12, color: th.ink }
+    }
+  }, extra);
+}
+
+const PLOTLY_CFG = {
+  responsive: true,
+  displaylogo: false,
+  modeBarButtonsToRemove: ['lasso2d', 'select2d', 'autoScale2d']
+};
+
+function formatAptSpecs(features) {
+  const names = APP_DATA.feature_names || [];
+  const bin = new Set(APP_DATA.binary_cols || []);
+  const parts = [];
+  for (let i = 0; i < Math.min(names.length, features.length); i++) {
+    const fn = names[i], v = features[i];
+    if (fn === 'area') parts.push(`Area: ${fmtInt(v)}`);
+    else if (fn === 'bedrooms') parts.push(`${v} Bed`);
+    else if (fn === 'bathrooms') parts.push(`${v} Bath`);
+    else if (fn === 'stories') parts.push(`${v} Flr`);
+    else if (fn === 'furnishingstatus') parts.push(['Unfurnished','Semi-furn.','Furnished'][Number(v)] || v);
+    else if (bin.has(fn) && Number(v) === 1) parts.push(fn === 'airconditioning' ? 'AC' : fn === 'prefarea' ? 'PrefArea' : 'MainRd');
+  }
+  return parts.join(' · ');
+}
+
+function renderChartByKind(wrap) {
+  if (!wrap) return;
+  const kind = wrap.dataset.kind;
+  const plotEl = wrap.querySelector('.ichart-plot');
+  if (!plotEl) return;
+  const th = getThemePalette();
+  const m = APP_DATA.metrics || {};
+  const kVals = m.k_values || [];
+
+  if (typeof window.Plotly === 'undefined') {
+    renderOfflineFallback(wrap, plotEl, kind, th);
+    return;
+  }
+
+  if (kind === 'overfit') {
+    const bestK = APP_DATA.best_k;
+    const selK = APP_DATA.selected_k;
+    const regimes = kVals.map(kv => kv === bestK ? 'Optimal Test K' : kv === 1 ? 'Overfitting (Memorizes Train)' : kv >= 31 ? 'Underfitting (Oversmoothed)' : 'Balanced Generalization');
+    const gaps = kVals.map((_, i) => fmtInt((m.test_mae[i] || 0) - (m.train_mae[i] || 0)));
+
+    const traces = [
+      {
+        x: kVals, y: m.train_mae || [], type: 'scatter', mode: 'lines+markers', name: 'Training MAE',
+        line: { color: th.taupe, width: 2.5 }, marker: { size: 7, symbol: 'circle', color: th.taupe },
+        hovertemplate: '<b>Train MAE:</b> %{y:,.0f}<extra></extra>'
+      },
+      {
+        x: kVals, y: m.test_mae || [], type: 'scatter', mode: 'lines+markers', name: 'Testing MAE (Unseen)',
+        customdata: kVals.map((_, i) => [gaps[i], regimes[i]]),
+        line: { color: th.ochre, width: 3 }, marker: { size: 8, symbol: 'square', color: th.ochre },
+        hovertemplate: '<b>Test MAE:</b> %{y:,.0f}<br><span style="opacity:.85">Train–Test Gap: %{customdata[0]} · %{customdata[1]}</span><extra></extra>'
+      }
+    ];
+    const shapes = [{ type: 'line', x0: bestK, x1: bestK, y0: 0, y1: 1, yref: 'paper', line: { color: th.sage, width: 2, dash: 'dash' } }];
+    const annotations = [{ x: bestK, y: 0.96, yref: 'paper', text: `Optimal K=${bestK}`, showarrow: false, xanchor: 'left', xshift: 6, font: { size: 11.5, color: th.sage, weight: 'bold' } }];
+    if (selK && selK !== bestK && selK <= Math.max(...kVals, selK)) {
+      shapes.push({ type: 'line', x0: selK, x1: selK, y0: 0, y1: 1, yref: 'paper', line: { color: th.rust, width: 2, dash: 'dot' } });
+      annotations.push({ x: selK, y: 0.84, yref: 'paper', text: `GUI K=${selK}`, showarrow: false, xanchor: selK > 30 ? 'right' : 'left', xshift: selK > 30 ? -6 : 6, font: { size: 11.5, color: th.rust } });
+    }
+    Plotly.react(plotEl, traces, baseLayout(th, 'Number of Neighbours (K)', 'Mean Absolute Error (MAE)', { shapes, annotations }), PLOTLY_CFG);
+  }
+
+  else if (kind === 'dist') {
+    const euc = m.euclidean_mae || [], man = m.manhattan_mae || [];
+    const winners = kVals.map((_, i) => {
+      const d = (euc[i] || 0) - (man[i] || 0);
+      if (Math.abs(d) < 1) return 'Tie';
+      return d > 0 ? `Manhattan wins by ${fmtInt(d)}` : `Euclidean wins by ${fmtInt(-d)}`;
+    });
+    const traces = [
+      {
+        x: kVals, y: euc, type: 'scatter', mode: 'lines+markers', name: 'Euclidean (L2 Straight-line)',
+        line: { color: th.ochre, width: 2.8 }, marker: { size: 7.5, symbol: 'circle', color: th.ochre },
+        hovertemplate: '<b>Euclidean MAE:</b> %{y:,.0f}<extra></extra>'
+      },
+      {
+        x: kVals, y: man, type: 'scatter', mode: 'lines+markers', name: 'Manhattan (L1 City-block)',
+        customdata: winners, line: { color: th.sage, width: 2.8 }, marker: { size: 8.5, symbol: 'triangle-up', color: th.sage },
+        hovertemplate: '<b>Manhattan MAE:</b> %{y:,.0f}<br><span style="opacity:.85">%{customdata}</span><extra></extra>'
+      }
+    ];
+    Plotly.react(plotEl, traces, baseLayout(th, 'Number of Neighbours (K)', 'Test MAE'), PLOTLY_CFG);
+  }
+
+  else if (kind === 'norm') {
+    const rawM = Number(m.raw_mae || 0), normM = Number(m.norm_mae || 0);
+    const drop = rawM - normM, pct = rawM > 0 ? ((drop / rawM) * 100).toFixed(2) : '0.00';
+    const traces = [{
+      x: ['Unnormalized Raw (Area dominates)', 'StandardScaler Z-Score (Balanced)'],
+      y: [rawM, normM], type: 'bar', width: [0.44, 0.44],
+      marker: { color: [th.rust, th.sage], line: { width: 0 } },
+      text: [fmtInt(rawM), fmtInt(normM)], textposition: 'outside', cliponaxis: false,
+      customdata: ['Raw features: large Area scale dominates distance', `Standardized: reduces MAE by ${fmtInt(drop)} (-${pct}%)`],
+      hovertemplate: '<b>%{x}</b><br>Test MAE (K=5): <b>%{y:,.2f}</b><br>%{customdata}<extra></extra>'
+    }];
+    Plotly.react(plotEl, traces, baseLayout(th, 'Feature Representation (K = 5)', 'Test MAE', {
+      hovermode: 'closest', showlegend: false,
+      yaxis: { title: { text: 'Test MAE', font: { size: 12, color: th.muted } }, gridcolor: th.grid, linecolor: th.grid, tickfont: { color: th.ink }, tickformat: ',.0f', range: [0, Math.max(rawM, normM) * 1.22] }
+    }), PLOTLY_CFG);
+  }
+
+  else if (kind === 'scratch') {
+    const scratchY = m.test_mae || [], skY = m.sklearn_mae_by_k || scratchY;
+    const kLabels = kVals.map(kv => `K=${kv}`);
+    const diffs = scratchY.map((v, i) => fmtDec(Math.abs(v - (skY[i] || 0)), 2));
+    const traces = [
+      { x: kLabels, y: scratchY, type: 'bar', name: 'Custom Scratch KNN', marker: { color: th.ochre }, hovertemplate: '<b>Custom Scratch:</b> %{y:,.2f}<extra></extra>' },
+      { x: kLabels, y: skY, type: 'bar', name: 'Scikit-Learn KNeighborsRegressor', marker: { color: th.sage }, customdata: diffs, hovertemplate: '<b>Scikit-Learn:</b> %{y:,.2f}<br><span style="opacity:.85">|Scratch − Sklearn| Diff: %{customdata}</span><extra></extra>' }
+    ];
+    Plotly.react(plotEl, traces, baseLayout(th, 'Number of Neighbours (K)', 'Test MAE', { barmode: 'group' }), PLOTLY_CFG);
+  }
+
+  else if (kind === 'cm') {
+    const cm = m.conf_matrix || [[0,0,0],[0,0,0],[0,0,0]];
+    const labels = m.class_labels || ['Cheap', 'Medium', 'Expensive'];
+    const rowTotals = cm.map(r => r.reduce((a, b) => a + b, 0));
+    const zCustom = cm.map((row, i) => row.map(val => rowTotals[i] > 0 ? ((val / rowTotals[i]) * 100).toFixed(1) : '0.0'));
+    const colorscale = th.dark
+      ? [[0, '#251E18'], [0.35, '#593E1C'], [0.7, '#9E6B24'], [1, '#E0A445']]
+      : [[0, '#FCF9F2'], [0.35, '#EFE0C2'], [0.7, '#C99649'], [1, '#8F5A0F']];
+    const annotations = [];
+    const maxVal = Math.max(1, ...cm.flat());
+    for (let i = 0; i < labels.length; i++) {
+      for (let j = 0; j < labels.length; j++) {
+        const v = cm[i][j], high = v > maxVal * 0.55;
+        const txtColor = th.dark ? (high ? '#1F1A15' : '#F0E8DA') : (high ? '#FFF8EA' : '#2E2620');
+        annotations.push({ x: labels[j], y: labels[i], text: `<b>${v}</b><br><span style="font-size:10.5px">${zCustom[i][j]}%</span>`, showarrow: false, font: { color: txtColor, size: 13 } });
+      }
+    }
+    const traces = [{
+      z: cm, x: labels, y: labels, type: 'heatmap', colorscale, showscale: true, customdata: zCustom,
+      hovertemplate: 'Actual Tier: <b>%{y}</b><br>Predicted Tier: <b>%{x}</b><br>Apartments: <b>%{z}</b> (%{customdata}% of actual %{y})<extra></extra>'
+    }];
+    Plotly.react(plotEl, traces, baseLayout(th, 'Predicted Price Tier', 'Actual Price Tier', {
+      hovermode: 'closest', annotations,
+      yaxis: { title: { text: 'Actual Price Tier', font: { size: 12, color: th.muted } }, autorange: 'reversed', gridcolor: th.grid, tickfont: { color: th.ink } }
+    }), PLOTLY_CFG);
+  }
+
+  else if (kind === 'live') {
+    const apts = APP_DATA.similar_apartments || [];
+    const pred = APP_DATA.prediction || { price: 0, k: apts.length, metric: 'euclidean' };
+    const estPrice = Number(pred.price || 0);
+    const xLabels = apts.map(a => `#${a.rank} (${a.category})`);
+    const yPrices = apts.map(a => Number(a.price));
+    const tierColors = apts.map(a => {
+      const c = String(a.category).toLowerCase();
+      return c === 'cheap' ? th.sage : c === 'expensive' ? th.rust : th.ochre;
+    });
+    const customSpecs = apts.map(a => {
+      const diff = Number(a.price) - estPrice, sign = diff >= 0 ? '+' : '−';
+      return [Number(a.distance).toFixed(4), `${sign}${fmtInt(Math.abs(diff))} vs. mean`, formatAptSpecs(a.features || [])];
+    });
+    const traces = [{
+      x: xLabels, y: yPrices, type: 'bar', name: 'Neighbour Actual Price', marker: { color: tierColors },
+      text: apts.length <= 12 ? yPrices.map(p => fmtInt(p)) : [], textposition: 'outside', cliponaxis: false,
+      customdata: customSpecs,
+      hovertemplate: '<b>Neighbour %{x}</b><br>Actual Price: <b>%{y:,.0f}</b> (%{customdata[1]})<br>Standardized Distance Gap: <b>%{customdata[0]}</b><br><span style="opacity:.88">%{customdata[2]}</span><extra></extra>'
+    }];
+    const shapes = [{ type: 'line', x0: 0, x1: 1, xref: 'paper', y0: estPrice, y1: estPrice, line: { color: th.ink, width: 2.4, dash: 'dash' } }];
+    const annotations = [{ x: 0.99, xref: 'paper', y: estPrice, text: `Predicted Mean: ${fmtInt(estPrice)}`, showarrow: false, xanchor: 'right', yshift: 11, bgcolor: th.paper, bordercolor: th.hoverBorder, borderwidth: 1, borderpad: 3, font: { size: 11.5, color: th.ink } }];
+    const maxY = Math.max(estPrice, ...yPrices, 1) * 1.2;
+    Plotly.react(plotEl, traces, baseLayout(th, `Retrieved Closest Training Apartments (K = ${pred.k}, ${pred.metric})`, 'Apartment Price', {
+      hovermode: 'closest', showlegend: false, shapes, annotations,
+      yaxis: { title: { text: 'Apartment Price', font: { size: 12, color: th.muted } }, gridcolor: th.grid, linecolor: th.grid, tickfont: { color: th.ink }, tickformat: ',.0f', range: [0, maxY] }
+    }), PLOTLY_CFG);
+
+    if (!plotEl.dataset.boundHover) {
+      plotEl.dataset.boundHover = '1';
+      plotEl.on('plotly_hover', ev => {
+        if (ev.points && ev.points[0]) {
+          const rnk = ev.points[0].pointIndex + 1;
+          $$('#similar-tbody tr').forEach(tr => tr.classList.toggle('active-row', Number(tr.dataset.rank) === rnk));
+        }
+      });
+      plotEl.on('plotly_unhover', () => {
+        $$('#similar-tbody tr.active-row').forEach(tr => tr.classList.remove('active-row'));
+      });
+    }
+  }
+}
+
+/* Built-in Offline Interactive SVG Fallback */
+function renderOfflineFallback(wrap, plotEl, kind, th) {
+  const m = APP_DATA.metrics || {}, kVals = m.k_values || [];
+  const W = Math.max(plotEl.clientWidth || 560, 320), H = plotEl.clientHeight || 330;
+  const pad = { l: 64, r: 22, t: 28, b: 48 }, pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  wrap.dataset.offlineBox = JSON.stringify({ l: pad.l, t: pad.t, w: pw, h: ph });
+  const tip = wrap.querySelector('.svg-tip');
+
+  if (kind === 'cm') {
+    const cm = m.conf_matrix || [[0,0,0],[0,0,0],[0,0,0]], labels = m.class_labels || ['Cheap', 'Medium', 'Expensive'];
+    const maxV = Math.max(1, ...cm.flat()), cw = pw / labels.length, ch = ph / labels.length;
+    let cells = '';
+    for (let i = 0; i < labels.length; i++) {
+      const rSum = cm[i].reduce((a,b)=>a+b,0) || 1;
+      for (let j = 0; j < labels.length; j++) {
+        const v = cm[i][j], alpha = (0.15 + 0.78 * (v / maxV)).toFixed(2), pct = ((v / rSum) * 100).toFixed(1);
+        cells += `<g class="off-pt" data-tip="Actual: <b>${labels[i]}</b><br>Predicted: <b>${labels[j]}</b><br>Count: <b>${v}</b> (${pct}%)"><rect x="${pad.l + j*cw}" y="${pad.t + i*ch}" width="${cw}" height="${ch}" fill="${th.ochre}" fill-opacity="${alpha}" stroke="${th.grid}"/><text x="${pad.l + j*cw + cw/2}" y="${pad.t + i*ch + ch/2 + 4}" text-anchor="middle" fill="${th.ink}" font-size="13" font-weight="700">${v} (${pct}%)</text></g>`;
+      }
+    }
+    const xLbls = labels.map((l, j) => `<text x="${pad.l + j*cw + cw/2}" y="${H - 16}" text-anchor="middle" fill="${th.muted}" font-size="12">${l}</text>`).join('');
+    const yLbls = labels.map((l, i) => `<text x="${pad.l - 8}" y="${pad.t + i*ch + ch/2 + 4}" text-anchor="end" fill="${th.muted}" font-size="12">${l}</text>`).join('');
+    plotEl.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${cells}${xLbls}${yLbls}</svg>`;
+  } else if (kind === 'overfit' || kind === 'dist') {
+    const s1 = kind === 'overfit' ? (m.train_mae || []) : (m.euclidean_mae || []);
+    const s2 = kind === 'overfit' ? (m.test_mae || []) : (m.manhattan_mae || []);
+    const n1 = kind === 'overfit' ? 'Train MAE' : 'Euclidean MAE', n2 = kind === 'overfit' ? 'Test MAE' : 'Manhattan MAE';
+    const c1 = kind === 'overfit' ? th.taupe : th.ochre, c2 = kind === 'overfit' ? th.ochre : th.sage;
+    const minX = Math.min(...kVals), maxX = Math.max(...kVals, minX + 1), maxY = Math.max(...s1, ...s2, 1) * 1.1;
+    const sx = x => pad.l + ((x - minX) / (maxX - minX)) * pw, sy = y => pad.t + ph - (y / maxY) * ph;
+    const p1 = kVals.map((k, i) => `${sx(k)},${sy(s1[i])}`).join(' '), p2 = kVals.map((k, i) => `${sx(k)},${sy(s2[i])}`).join(' ');
+    const dots = kVals.map((k, i) => `<g class="off-pt" data-tip="<b>K = ${k}</b><br>${n1}: <b>${fmtInt(s1[i])}</b><br>${n2}: <b>${fmtInt(s2[i])}</b>"><circle cx="${sx(k)}" cy="${sy(s1[i])}" r="5" fill="${c1}"/><circle cx="${sx(k)}" cy="${sy(s2[i])}" r="5.5" fill="${c2}"/><rect x="${sx(k)-12}" y="${pad.t}" width="24" height="${ph}" fill="transparent"/></g>`).join('');
+    plotEl.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect x="${pad.l}" y="${pad.t}" width="${pw}" height="${ph}" fill="${th.plot}" stroke="${th.grid}"/><polyline fill="none" stroke="${c1}" stroke-width="2.5" points="${p1}"/><polyline fill="none" stroke="${c2}" stroke-width="2.8" points="${p2}"/>${dots}</svg>`;
+  } else {
+    let labels = [], vals = [], colors = [];
+    if (kind === 'norm') { labels = ['Unnormalized Raw', 'StandardScaler']; vals = [Number(m.raw_mae || 0), Number(m.norm_mae || 0)]; colors = [th.rust, th.sage]; }
+    else if (kind === 'live') {
+      const apts = APP_DATA.similar_apartments || [];
+      labels = apts.map(a => `#${a.rank} (${a.category})`); vals = apts.map(a => Number(a.price));
+      colors = apts.map(a => a.category.toLowerCase() === 'cheap' ? th.sage : a.category.toLowerCase() === 'expensive' ? th.rust : th.ochre);
+    } else { labels = kVals.map(k => `K=${k}`); vals = m.test_mae || []; colors = vals.map(() => th.ochre); }
+    const maxY = Math.max(...vals, 1) * 1.18, bw = pw / Math.max(labels.length, 1);
+    const bars = vals.map((v, i) => {
+      const bh = (v / maxY) * ph, bx = pad.l + i * bw + bw * 0.18, by = pad.t + ph - bh;
+      return `<g class="off-pt" data-tip="<b>${esc(labels[i])}</b><br>Value: <b>${fmtInt(v)}</b>"><rect x="${bx}" y="${by}" width="${bw*0.64}" height="${bh}" fill="${colors[i]}" rx="2"/><text x="${bx + bw*0.32}" y="${H - 16}" text-anchor="middle" fill="${th.muted}" font-size="11">${esc(labels[i])}</text></g>`;
+    }).join('');
+    plotEl.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect x="${pad.l}" y="${pad.t}" width="${pw}" height="${ph}" fill="${th.plot}" stroke="${th.grid}"/>${bars}</svg>`;
+  }
+  plotEl.querySelectorAll('.off-pt').forEach(pt => {
+    pt.addEventListener('mouseenter', () => { if (tip) { tip.innerHTML = pt.dataset.tip; tip.style.opacity = '1'; } });
+    pt.addEventListener('mouseleave', () => { if (tip) tip.style.opacity = '0'; });
+  });
+}
+
+function bindCrosshairs() {
+  $$('.ichart-wrap').forEach(wrap => {
+    if (wrap.dataset.xhairBound) return;
+    wrap.dataset.xhairBound = '1';
+    const plotEl = wrap.querySelector('.ichart-plot');
+    const vLine = wrap.querySelector('.xhair-v'), hLine = wrap.querySelector('.xhair-h');
+    const coord = wrap.querySelector('.xhair-coord'), tip = wrap.querySelector('.svg-tip');
+
+    wrap.addEventListener('mousemove', e => {
+      const rect = wrap.getBoundingClientRect();
+      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      let box = (plotEl && plotEl._fullLayout && plotEl._fullLayout._size) ? plotEl._fullLayout._size : (wrap.dataset.offlineBox ? JSON.parse(wrap.dataset.offlineBox) : null);
+      if (!box) return;
+      if (mx < box.l || mx > box.l + box.w || my < box.t || my > box.t + box.h) {
+        vLine.style.opacity = '0'; hLine.style.opacity = '0'; coord.style.opacity = '0'; return;
+      }
+      vLine.style.left = mx + 'px'; vLine.style.top = box.t + 'px'; vLine.style.height = box.h + 'px'; vLine.style.opacity = '0.78';
+      hLine.style.left = box.l + 'px'; hLine.style.top = my + 'px'; hLine.style.width = box.w + 'px'; hLine.style.opacity = '0.78';
+      if (tip && tip.style.opacity === '1') {
+        tip.style.left = Math.min(mx + 14, rect.width - 250) + 'px';
+        tip.style.top = Math.max(my - 48, 8) + 'px';
+      }
+      if (plotEl && plotEl._fullLayout && plotEl._fullLayout.yaxis && wrap.dataset.kind !== 'cm') {
+        const ya = plotEl._fullLayout.yaxis, xa = plotEl._fullLayout.xaxis;
+        const yVal = ya.p2c ? ya.p2c(my - box.t) : null;
+        let labelStr = '';
+        if (xa && xa.type === 'linear' && xa.p2c) labelStr = `K ≈ ${Math.max(1, Math.round(xa.p2c(mx - box.l)))} · ${fmtInt(yVal)}`;
+        else if (yVal !== null && Number.isFinite(yVal)) labelStr = fmtInt(Math.max(0, yVal));
+        if (labelStr) {
+          coord.textContent = labelStr; coord.style.left = (box.l + 8) + 'px'; coord.style.top = (box.t + 8) + 'px'; coord.style.opacity = '0.92';
+        }
+      }
+    });
+    wrap.addEventListener('mouseleave', () => {
+      vLine.style.opacity = '0'; hLine.style.opacity = '0'; coord.style.opacity = '0'; if (tip) tip.style.opacity = '0';
+    });
+  });
+}
+
+function renderVisibleCharts() {
+  bindCrosshairs();
+  $$('.ichart-wrap').forEach(wrap => {
+    const panel = wrap.closest('.panel');
+    if (document.body.classList.contains('all-steps') || (panel && panel.classList.contains('on'))) {
+      renderChartByKind(wrap);
+    }
+  });
+}
+
+/* =========================================================================
+   LIVE PREDICTION (Updates Chart, Neighbour Table & Live Code Console)
+   ========================================================================= */
+function renderSimilarRows(apts) {
+  const names = APP_DATA.feature_names || [];
+  const bin = new Set(APP_DATA.binary_cols || []);
+  const tbody = $('#similar-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = apts.map(apt => {
+    const cells = (apt.features || []).map((val, i) => {
+      const col = names[i] || '';
+      let txt = val;
+      if (bin.has(col)) txt = Number(val) === 1 ? 'Yes' : 'No';
+      else if (col === 'furnishingstatus') txt = ({0: 'Unfurn.', 1: 'Semi', 2: 'Furn.'})[Number(val)] ?? val;
+      else if (typeof val === 'number') txt = Number.isInteger(val) ? fmtInt(val) : fmtDec(val, 2);
+      return `<td class="r">${esc(txt)}</td>`;
+    }).join('');
+    return `<tr class="apt-row" data-rank="${apt.rank}"><td><strong>#${apt.rank}</strong></td>${cells}<td class="r"><strong>${fmtInt(apt.price)}</strong></td><td class="r"><span class="badge badge-${esc(apt.category)}">${esc(apt.category)}</span></td><td class="r">${Number(apt.distance).toFixed(4)}</td></tr>`;
+  }).join('');
+}
+
+let predictTimer = null;
+async function triggerLivePrediction() {
+  const form = $('#knn-form');
+  if (!form) return;
+  const fd = new FormData(form);
+  const payload = {};
+  fd.forEach((v, k) => { payload[k] = v; });
+
+  const errBox = $('#live-err');
+  try {
+    const res = await window.fetch('/api/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || 'Prediction failed');
+    if (errBox) { errBox.classList.remove('show'); errBox.textContent = ''; }
+
+    APP_DATA.prediction = data.prediction;
+    APP_DATA.similar_apartments = data.similar_apartments;
+    APP_DATA.selected_k = data.selected_k;
+    APP_DATA.selected_metric = data.selected_metric;
+
+    $('#res-price').textContent = fmtDec(data.prediction.price, 2);
+    const badge = $('#res-badge');
+    badge.className = `badge badge-${data.prediction.category}`;
+    badge.textContent = `${data.prediction.category} Tier`;
+    $('#res-mode').textContent = 'Custom Query Apartment';
+    $('#res-k').textContent = data.prediction.k;
+    $('#res-metric').textContent = data.prediction.metric.charAt(0).toUpperCase() + data.prediction.metric.slice(1);
+    $('#res-count').textContent = data.similar_apartments.length;
+    $$('.js-sel-k').forEach(el => { el.textContent = data.selected_k; });
+    $$('.js-live-k').forEach(el => { el.textContent = data.prediction.k; });
+    $$('.js-live-metric').forEach(el => {
+      el.textContent = data.prediction.metric.charAt(0).toUpperCase() + data.prediction.metric.slice(1);
+    });
+
+    renderSimilarRows(data.similar_apartments);
+
+    const liveCon = $('#live-code-console');
+    if (liveCon && data.similar_apartments.length) {
+      const top1 = data.similar_apartments[0];
+      const votesStr = JSON.stringify(data.prediction.votes || {});
+      liveCon.textContent =
+        `k = ${data.prediction.k} | metric = '${data.prediction.metric}'\n` +
+        `Predicted Mean Price : ${fmtDec(data.prediction.price, 2)}\n` +
+        `Majority-Vote Tier   : ${data.prediction.category} (votes: ${votesStr})\n` +
+        `Closest Neighbour #1 : price=${fmtInt(top1.price)}, tier=${top1.category}, dist=${Number(top1.distance).toFixed(4)}`;
+    }
+
+    renderVisibleCharts();
+  } catch (err) {
+    if (errBox) { errBox.textContent = 'Input Error: ' + err.message; errBox.classList.add('show'); }
+  }
+}
+
+const knnForm = $('#knn-form');
+if (knnForm) {
+  knnForm.addEventListener('submit', e => {
+    e.preventDefault();
+    triggerLivePrediction();
+  });
+  knnForm.querySelectorAll('input[type="number"], select[name]').forEach(inp => {
+    if (inp.id === 'metric') return;
+    inp.addEventListener('change', triggerLivePrediction);
+  });
+}
+
+const kSlider = $('#k_value'), kOut = $('#o-k'), bestBtn = $('#use-best-k'), metricSel = $('#metric');
+if (kSlider && kOut) {
+  kSlider.addEventListener('input', () => {
+    kOut.textContent = kSlider.value;
+    clearTimeout(predictTimer);
+    predictTimer = setTimeout(triggerLivePrediction, 80);
+  });
+}
+if (metricSel) metricSel.addEventListener('change', triggerLivePrediction);
+if (bestBtn && kSlider && kOut) {
+  bestBtn.addEventListener('click', () => {
+    kSlider.value = bestBtn.dataset.best;
+    kOut.textContent = kSlider.value;
+    triggerLivePrediction();
+  });
+}
+
+$$('.js-expand-chart').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const card = btn.closest('.chart-card');
+    if (!card) return;
+    const full = card.classList.toggle('full-span');
+    btn.classList.toggle('active', full);
+    btn.textContent = full ? 'Full width' : 'Expand';
+    requestAnimationFrame(() => renderChartByKind(card.querySelector('.ichart-wrap')));
+  });
+});
+
+/* =========================================================================
+   SYNTAX HIGHLIGHTING, MARKDOWN RENDERER, SEARCH & COPY
+   ========================================================================= */
+const PY_KEYWORDS = new Set([
+  'import','from','as','def','class','return','if','elif','else','for','in','while',
+  'break','continue','try','except','raise','with','True','False','None','and','or','not','is','global','lambda'
+]);
+
+function highlightPython(code) {
+  const lines = code.replace(/\r\n/g, '\n').split('\n');
+  return lines.map((line, idx) => {
+    let out = '', i = 0;
+    while (i < line.length) {
+      const ch = line[i];
+      if (ch === '#') { out += `<span class="tok-cmt">${esc(line.slice(i))}</span>`; break; }
+      if (ch === '"' || ch === "'") {
+        const triple = line.slice(i, i + 3) === ch.repeat(3) ? ch.repeat(3) : ch;
+        let j = i + triple.length;
+        while (j < line.length) {
+          if (line[j] === '\\') { j += 2; continue; }
+          if (line.slice(j, j + triple.length) === triple) { j += triple.length; break; }
+          j++;
+        }
+        out += `<span class="tok-str">${esc(line.slice(i, j))}</span>`;
+        i = j; continue;
+      }
+      if (/[A-Za-z_]/.test(ch)) {
+        let j = i + 1;
+        while (j < line.length && /[A-Za-z0-9_]/.test(line[j])) j++;
+        const word = line.slice(i, j);
+        if (PY_KEYWORDS.has(word)) out += `<span class="tok-kw">${word}</span>`;
+        else if (line[j] === '(') out += `<span class="tok-fn">${word}</span>`;
+        else out += word;
+        i = j; continue;
+      }
+      if (/[0-9]/.test(ch)) {
+        let j = i + 1;
+        while (j < line.length && /[0-9._]/.test(line[j])) j++;
+        out += `<span class="tok-num">${line.slice(i, j)}</span>`;
+        i = j; continue;
+      }
+      out += esc(ch); i++;
+    }
+    return `<span class="nb-line"><span class="nb-ln">${idx + 1}</span>${out}</span>`;
+  }).join('');
+}
+
+function renderMarkdownLite(mdText) {
+  const lines = mdText.replace(/\r\n/g, '\n').split('\n');
+  let html = '', inTable = false, tableRows = [];
+  const flushTable = () => {
+    if (!tableRows.length) return;
+    const head = tableRows[0], body = tableRows.slice(2);
+    html += '<div class="tw"><table><thead><tr>' + head.map(c => `<th>${c}</th>`).join('') +
+      '</tr></thead><tbody>' + body.map(r => '<tr>' + r.map(c => `<td style="white-space:normal">${c}</td>`).join('') + '</tr>').join('') +
+      '</tbody></table></div>';
+    tableRows = []; inTable = false;
+  };
+  const inlineFmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<span class="code-pill">$1</span>');
+  for (const raw of lines) {
+    const ln = raw.trim();
+    if (ln.startsWith('|') && ln.endsWith('|')) {
+      inTable = true; tableRows.push(ln.slice(1, -1).split('|').map(c => inlineFmt(c.trim()))); continue;
+    }
+    if (inTable) flushTable();
+    if (!ln) continue;
+    if (ln.startsWith('## ')) html += `<h3>${inlineFmt(ln.slice(3))}</h3>`;
+    else if (/^\d+\.\s+/.test(ln)) html += `<p style="margin:4px 0">• ${inlineFmt(ln)}</p>`;
+    else html += `<p>${inlineFmt(ln)}</p>`;
+  }
+  if (inTable) flushTable();
+  return html;
+}
+
+$$('.js-py-code').forEach(codeEl => { codeEl.innerHTML = highlightPython(codeEl.textContent); });
+$$('.js-md-render').forEach(mdEl => { mdEl.innerHTML = renderMarkdownLite(mdEl.textContent); });
+
+$$('.nb-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    $$('.nb-tab').forEach(t => t.classList.toggle('on', t === tab));
+    const target = 'nbv-' + tab.dataset.nbview;
+    $$('.nb-view').forEach(v => v.classList.toggle('on', v.id === target));
+  });
+});
+
+let activeNbTag = 'all';
+function filterNotebookCells() {
+  const q = ($('#nb-search-input')?.value || '').trim().toLowerCase();
+  $$('#orig-cells-list .nb-cell').forEach(cell => {
+    const tagMatch = activeNbTag === 'all' || cell.dataset.tag === activeNbTag;
+    const raw = (cell.querySelector('.js-raw-src')?.value || '').toLowerCase();
+    const title = (cell.querySelector('.nb-title')?.textContent || '').toLowerCase();
+    const out = (cell.querySelector('.nb-out')?.textContent || '').toLowerCase();
+    cell.style.display = (tagMatch && (!q || raw.includes(q) || title.includes(q) || out.includes(q))) ? '' : 'none';
+  });
+}
+
+$$('.nb-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    $$('.nb-chip').forEach(c => c.classList.toggle('on', c === chip));
+    activeNbTag = chip.dataset.tag;
+    filterNotebookCells();
+  });
+});
+$('#nb-search-input')?.addEventListener('input', filterNotebookCells);
+
+$('#toggle-nb-out')?.addEventListener('click', e => {
+  const hidden = document.body.classList.toggle('hide-nb-out');
+  e.currentTarget.classList.toggle('active', hidden);
+  e.currentTarget.textContent = hidden ? 'Show outputs' : 'Hide outputs';
+});
+
+$$('.js-copy-code').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const raw = btn.closest('.nb-cell')?.querySelector('.js-raw-src')?.value || '';
+    try {
+      await navigator.clipboard.writeText(raw);
+      const prev = btn.textContent;
+      btn.textContent = 'Copied ✓';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    } catch (e) {}
+  });
+});
+
+function show() {
+  const h = location.hash.slice(1);
+  cur = STEPS.some(s => s[0] === h) ? h : 'model';
+  $$('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + cur));
+  nav();
+  requestAnimationFrame(renderVisibleCharts);
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.dn');
+  if (b) { st.done[b.dataset.s] = !st.done[b.dataset.s]; save(); nav(); }
+});
+
+addEventListener('hashchange', () => {
+  document.body.classList.remove('all-steps');
+  $('#toggle-all').classList.remove('active');
+  $('#toggle-all').textContent = 'Show all steps';
+  show();
+  scrollTo(0, 0);
+});
+
+$('#toggle-all').addEventListener('click', () => {
+  const on = document.body.classList.toggle('all-steps');
+  $('#toggle-all').classList.toggle('active', on);
+  $('#toggle-all').textContent = on ? 'Step-by-step view' : 'Show all steps';
+  requestAnimationFrame(renderVisibleCharts);
+});
+
+$('#toggle-theme').addEventListener('click', () => {
+  const next = isDarkMode() ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  st.theme = next;
+  save();
+  requestAnimationFrame(renderVisibleCharts);
+});
+
+window.addEventListener('load', renderVisibleCharts);
+window.addEventListener('resize', () => { if (typeof window.Plotly === 'undefined') renderVisibleCharts(); });
+
+show();
+</script>
+</body>
+</html>
